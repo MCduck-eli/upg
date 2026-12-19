@@ -1,26 +1,205 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-ink: #080808;
+  --color-coal: #111111;
+  --color-pink: #ff168c;
+  --color-pink-soft: #ff3bac;
+  --color-muted: #a1a1aa;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@utility font-wide {
+  font-stretch: 125%;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background: var(--color-ink);
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--color-ink);
+    color: #fff;
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    background: var(--color-pink);
+    color: #080808;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-pink-soft);
+    outline-offset: 4px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Longest line is "MUKAMMALLIK." when stacked and the whole phrase when in a row. */
+.hero-title {
+  font-size: min(7.3vw, 7svh);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+}
+
+@media (orientation: landscape) {
+  .hero-title {
+    font-size: min(3.4vw, 8.5svh);
+  }
+}
+
+/* Studio backdrop behind the transparent canvas. */
+.stage-backdrop {
+  background:
+    radial-gradient(60% 55% at 50% 58%, rgb(255 22 140 / 0.11), transparent 70%),
+    radial-gradient(90% 70% at 50% 110%, rgb(255 59 172 / 0.05), transparent 70%),
+    var(--color-ink);
+}
+
+/* The CEO at his desk: the photo is wide and only 500px large, so it stays modest in size. */
+.presenter {
+  --presenter-width: min(124vw, 60svh);
+  left: calc(50% - var(--presenter-width) / 2);
+  width: var(--presenter-width);
+  transform-origin: 50% 100%;
+}
+
+.presenter-glow {
+  inset: -34% -12% 10%;
+  background: radial-gradient(50% 50% at 50% 54%, rgb(255 22 140 / 0.34), transparent 72%);
+  opacity: 0.6;
+}
+
+/* Breathing: grows by less than one percent from the edge of the desk. */
+.presenter-person {
+  transform-origin: 50% 74%;
+  animation: presenter-breathe 5.2s ease-in-out infinite alternate;
+}
+
+.light-tubes {
+  inset: 34% -4% 22%;
+  mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 60%, transparent);
+}
+
+.light-tubes span {
+  position: absolute;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--color-pink-soft);
+  transform: rotate(-45deg);
+}
+
+.light-tubes-far {
+  opacity: 0.16;
+  filter: blur(3px);
+}
+
+.light-tubes-near {
+  opacity: 0.34;
+  filter: blur(1px) drop-shadow(0 0 10px var(--color-pink));
+  animation: tubes-glow 7s ease-in-out infinite alternate;
+}
+
+@media (orientation: landscape) {
+  .presenter {
+    --presenter-width: min(46vw, 96svh);
+    left: 0;
+  }
+
+  .light-tubes {
+    inset: 72px 50% 24% -2%;
+  }
+}
+
+@keyframes presenter-breathe {
+  to {
+    transform: scale(1.009) rotate(0.2deg);
+  }
+}
+
+@keyframes tubes-glow {
+  to {
+    opacity: 0.22;
+  }
+}
+
+/* Four 500 x 712 portraits that always fit between the header and the stage rail. */
+.team-grid {
+  --portrait-width: min(43vw, 25svh);
+  grid-auto-rows: calc(var(--portrait-width) * 1.424);
+  grid-template-columns: repeat(2, var(--portrait-width));
+}
+
+@media (orientation: landscape) {
+  .team-grid {
+    --portrait-width: min(21.5vw, 41svh);
+    grid-template-columns: repeat(4, var(--portrait-width));
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .team-grid {
+    --portrait-width: 34svh;
+  }
+
+  /* Small portraits: a compact caption keeps the faces uncovered. */
+  .team-grid .team-caption {
+    padding: 1rem 0.5rem 0.375rem;
+  }
+
+  .team-grid .team-caption p {
+    margin: 0;
+    font-size: 0.6875rem;
+    white-space: nowrap;
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--panel-x, 32px), var(--panel-y, 0), 0);
+  }
+}
+
+.panel-in {
+  animation: panel-in 450ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes scroll-hint {
+  0% {
+    transform: translateY(-100%);
+  }
+  60%,
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+.scroll-hint {
+  animation: scroll-hint 2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+dialog::backdrop {
+  background: rgb(8 8 8 / 0.7);
+  backdrop-filter: blur(6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-in,
+  .scroll-hint,
+  .presenter-person,
+  .light-tubes-near {
+    animation: none;
+  }
 }
